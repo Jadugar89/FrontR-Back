@@ -3,7 +3,7 @@ namespace ServerSide
     public class WeatherForecast
     {
         public int id { get; set; }
-        public string Date { get; set; }
+        public string Date { get; set; } = string.Empty;
 
         public int TemperatureC { get; set; }
 

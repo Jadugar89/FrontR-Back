@@ -8,6 +8,34 @@ namespace ServerSide_Test
     public class TicTacToe_Test
     {
 
+        [Fact]
+        public void RejectsBoardWithWrongSize()
+        {
+            Assert.Throws<ArgumentException>(() => new TicTacToe(new[] { "X" }));
+        }
+
+        [Fact]
+        public void RejectsBoardWithUnknownSymbol()
+        {
+            Assert.Throws<ArgumentException>(() => new TicTacToe(new[] { "X", "", "Z", "", "", "", "", "", "" }));
+        }
+
+        [Fact]
+        public void ReturnsNoMoveForFinishedBoard()
+        {
+            var minimax = new Minimax(new[] { "X", "X", "X", "O", "O", "", "", "", "" });
+
+            Assert.Equal(-1, minimax.GetBestMove());
+        }
+
+        [Fact]
+        public void SupportsAiPlayingX()
+        {
+            var minimax = new Minimax(new[] { "O", "O", "", "X", "", "", "", "", "" }, "X");
+
+            Assert.Equal(2, minimax.GetBestMove());
+        }
+
         [Theory]
         [MemberData(nameof(GetArray2D))]
         public void CheckConvert2(string[] arr, string[,] expected)
@@ -40,7 +68,7 @@ namespace ServerSide_Test
         {
             TicTacToe ticTacToe = new TicTacToe(arr);
 
-            Assert.Equal(expected, ticTacToe.calculateWinner(depth));
+            Assert.Equal(expected, ticTacToe.CalculateWinner(depth));
         }
 
         [Theory]
@@ -49,7 +77,7 @@ namespace ServerSide_Test
         {
             TicTacToe ticTacToe = new TicTacToe(arr);
 
-            Assert.Equal(expected, ticTacToe.isMovePossible());
+            Assert.Equal(expected, ticTacToe.IsMovePossible());
         }
 
         public static IEnumerable<object[]> WinnerData()

@@ -38,15 +38,14 @@ stages:
       displayName: 'Download .Net'
       steps:
         - task: UseDotNet@2
-          displayName: 'Download .Net 6'
+          displayName: 'Download .Net 10'
           inputs:
-            version: '6.x'
+            version: '10.x'
         - task: UseDotNet@2
           displayName: 'Install .NET Core SDK'
           inputs:
-            version: 6.x
+            version: '10.0.x'
             performMultiLevelLookup: true
-            includePreviewVersions: true # Required for preview versions
   - stage: Build
     dependsOn: Preperation
     displayName: 'Build Server'
@@ -54,6 +53,10 @@ stages:
     jobs:
     - job: Build
       steps:
+        - task: UseDotNet@2
+          displayName: 'Install .NET 10 SDK'
+          inputs:
+            version: '10.0.x'
         - task: DotNetCoreCLI@2
           displayName: Build
           inputs:
@@ -67,6 +70,10 @@ stages:
     jobs:
       - job: Test
         steps:
+        - task: UseDotNet@2
+          displayName: 'Install .NET 10 SDK'
+          inputs:
+            version: '10.0.x'
         - task: DotNetCoreCLI@2
           displayName: Test
           inputs:
@@ -81,6 +88,10 @@ stages:
     jobs:
       - job: Publish
         steps:
+        - task: UseDotNet@2
+          displayName: 'Install .NET 10 SDK'
+          inputs:
+            version: '10.0.x'
         - task: DotNetCoreCLI@2
           displayName: "Publish"
           inputs:

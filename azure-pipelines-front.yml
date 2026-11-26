@@ -9,14 +9,14 @@ trigger:
       - '*'
  paths:
   include:
-   - r-website/*
+   - r-next-website/*
 pr:
  branches:
   include:
    - main
  paths:
   include:
-   - r-website/*
+   - r-next-website/*
 
 variables:
 
@@ -42,10 +42,28 @@ stages:
       vmImage: $(vmImageName)
 
     steps:
+    - task: NodeTool@0
+      displayName: 'Use Node.js 20'
+      inputs:
+        versionSpec: '20.x'
+
+    - task: Npm@1
+      displayName: 'Install frontend dependencies'
+      inputs:
+        command: 'ci'
+        workingDir: '$(System.DefaultWorkingDirectory)/r-next-website'
+
+    - task: Npm@1
+      displayName: 'Build frontend'
+      inputs:
+        command: 'custom'
+        workingDir: '$(System.DefaultWorkingDirectory)/r-next-website'
+        customCommand: 'run build'
+
     - task: ArchiveFiles@2
       displayName: 'Archive files'
       inputs:
-        rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+        rootFolderOrFile: '$(System.DefaultWorkingDirectory)/r-next-website'
         includeRootFolder: false
         archiveType: zip
         archiveFile: $(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip
@@ -75,9 +93,5 @@ stages:
               appType: webAppLinux
               WebAppName: $(webAppName)
               packageForLinux: '$(Pipeline.Workspace)/drop/$(Build.BuildId).zip'
-              RuntimeStack: 'NODE|16.14.2'
+              RuntimeStack: 'NODE|20-lts'
               StartupCommand: 'npm run start'
-              ScriptType: 'Inline Script'
-              InlineScript: |
-                npm install
-                npm run build --if-present

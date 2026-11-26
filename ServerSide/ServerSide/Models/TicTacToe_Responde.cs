@@ -2,7 +2,7 @@
 {
     public class TicTacToe_Responde
     {
-        public int Winner{ get; set; }
-        public bool isWinner { get; set; }
+        public string? Winner { get; set; }
+        public bool IsFinished { get; set; }
     }
 }

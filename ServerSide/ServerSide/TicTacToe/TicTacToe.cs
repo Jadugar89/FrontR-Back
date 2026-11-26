@@ -24,9 +24,14 @@ namespace ServerSide.TicTacToe
             {
                 throw new ArgumentNullException("array", "Array cannot be null");
             }
-            if(board.Length == 0)
+            if(board.Length != 9)
             {
-                throw new ArgumentException("Array cannot be empty", "array");
+                throw new ArgumentException("Board must contain exactly 9 cells", nameof(board));
+            }
+
+            if (board.Any(cell => cell is not (null or "" or "X" or "O")))
+            {
+                throw new ArgumentException("Board contains an invalid symbol", nameof(board));
             }
 
             var matrix = new string[3,3];
@@ -40,7 +45,7 @@ namespace ServerSide.TicTacToe
             }
             return matrix;
         }
-        public int calculateWinner(int depth)
+        public int CalculateWinner(int depth)
         {
             for(int i = 0; i < 3; i++)
             {
@@ -83,17 +88,14 @@ namespace ServerSide.TicTacToe
 
                return 0;
         }
-        public bool isMovePossible()
+        public bool IsMovePossible()
         {
             
-            for (int i = 0; i < 3; i++)
+            foreach (var item in Board)
             {
-                foreach (var item in Board)
+                if(String.IsNullOrEmpty(item))
                 {
-                    if(String.IsNullOrEmpty(item))
-                    {
-                        return true;
-                    } 
+                    return true;
                 }
             }
             return false;

@@ -1,49 +1,34 @@
-﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR;
 using ServerSide.Models;
 using ServerSide.TicTacToe;
 
+namespace ServerSide.SignalR_Hub;
 
-namespace ServerSide.SignalR_Hub
+public class TicTacToeHub : Hub
 {
-    public class TicTacToeHub:Hub 
+    public Task<int> GetNextMove(TicTacToe_Message message)
     {
-        public async Task SendMessage(TicTacToe_Message message)
-        {
+        ValidateSymbols(message);
+        return Task.FromResult(new Minimax(message.Board, message.AiSymbol).GetBestMove());
+    }
 
-            await Clients.All.SendAsync("ReceiveMessage", GetNextMove(message.board));
-                  
-        }
-        public async Task isWinner(TicTacToe_Message message)
-        {
-            await Clients.All.SendAsync("isWinner", isWinner(message.board));
-        }
+    public Task<TicTacToe_Responde> GetGameStatus(TicTacToe_Message message)
+    {
+        ValidateSymbols(message);
+        var minimax = new Minimax(message.Board, message.AiSymbol);
+        var winner = minimax.GetWinner();
 
-        private int GetNextMove(string[] board)
+        return Task.FromResult(new TicTacToe_Responde
         {
-            return new Minimax(board).BestMove();
-        }
-        private TicTacToe_Responde isWinner(string[] board)
-        {
-            Minimax minimax = new Minimax(board);
+            Winner = winner,
+            IsFinished = winner is not null || !minimax.IsMovePossible()
+        });
+    }
 
-            TicTacToe_Responde ticTacToe_Responde = new TicTacToe_Responde();
-            ticTacToe_Responde.Winner = minimax.isWinner();
-            if(minimax.isMovePossible())
-            {
-                if(minimax.isWinner()==0)
-                {
-                    ticTacToe_Responde.isWinner = false;
-                }
-                else
-                {
-                    ticTacToe_Responde.isWinner = true;
-                }
-            }
-            else
-            {
-                ticTacToe_Responde.isWinner = true;
-            }
-            return ticTacToe_Responde;
-        }
+    private static void ValidateSymbols(TicTacToe_Message message)
+    {
+        if (message is null) throw new HubException("Request is required.");
+        if (message.PlayerSymbol is not ("X" or "O") || message.AiSymbol is not ("X" or "O") || message.PlayerSymbol == message.AiSymbol)
+            throw new HubException("Player and AI symbols must be different X/O values.");
     }
 }
